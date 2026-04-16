@@ -4,6 +4,7 @@ import { encodedRedirect } from "@/utils/utils";
 import { createClient } from "@/utils/supabase/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { FeedbackCategory } from "@/utils/feedback-types";
 
 export const signUpAction = async (formData: FormData) => {
   const email = formData.get("email")?.toString();
@@ -131,6 +132,12 @@ export const signOutAction = async () => {
 
 export const submitFeedbackAction = async (formData: FormData) => {
   const message = formData.get("message")?.toString();
+  const categoryInput = formData.get("category")?.toString();
+
+  const validCategories = Object.values(FeedbackCategory) as string[];
+  const category = validCategories.includes(categoryInput!) 
+    ? categoryInput as FeedbackCategory
+    : FeedbackCategory.GENERAL_FEEDBACK;
 
   if (!message || message.trim() === "") {
     return { error: "Message is required" };
@@ -145,6 +152,7 @@ export const submitFeedbackAction = async (formData: FormData) => {
 
   const { error } = await supabase.from("feedbacks").insert({
     message: message.trim(),
+    category: category,
     user_id: user.id
   });
 

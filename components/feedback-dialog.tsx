@@ -12,8 +12,18 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { MessageSquarePlus } from "lucide-react";
+import { FeedbackCategory, FeedbackCategoryDisplayValues } from "@/utils/feedback-types";
 
 export function FeedbackDialog() {
   const [isOpen, setIsOpen] = useState(false);
@@ -47,14 +57,29 @@ export function FeedbackDialog() {
           Feedback
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[425px] gap-2">
         <DialogHeader>
           <DialogTitle>Send Feedback</DialogTitle>
           <DialogDescription>
             Help us improve by reporting bugs, requesting new features, or sharing your general thoughts.
           </DialogDescription>
         </DialogHeader>
-        <form action={handleSubmit} className="flex flex-col gap-4 py-4">
+        <form action={handleSubmit} className="flex flex-col gap-4">
+          <SelectGroup>
+            <SelectLabel className="text-sm font-normal pl-0">What type of feedback do you have for us?</SelectLabel>
+            <Select name="category" defaultValue={FeedbackCategory.GENERAL_FEEDBACK} disabled={isPending}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select a category" />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.values(FeedbackCategory).map((category) => (
+                  <SelectItem key={category} value={category}>
+                    {FeedbackCategoryDisplayValues[category]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </SelectGroup>
           <Textarea
             name="message"
             placeholder="Tell us what's on your mind..."
@@ -62,7 +87,7 @@ export function FeedbackDialog() {
             required
             disabled={isPending}
           />
-          <div className="flex justify-end gap-3 mt-2">
+          <div className="flex justify-end gap-4 mt-2">
             <Button
               type="button"
               variant="outline"
