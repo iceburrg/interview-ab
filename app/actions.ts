@@ -128,3 +128,30 @@ export const signOutAction = async () => {
   await supabase.auth.signOut();
   return redirect("/sign-in");
 };
+
+export const submitFeedbackAction = async (formData: FormData) => {
+  const message = formData.get("message")?.toString();
+
+  if (!message || message.trim() === "") {
+    return { error: "Message is required" };
+  }
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "You must be logged in to submit feedback" };
+  }
+
+  const { error } = await supabase.from("feedbacks").insert({
+    message: message.trim(),
+    user_id: user.id
+  });
+
+  if (error) {
+    console.error("Feedback insertion error:", error);
+    return { error: "Failed to submit feedback" };
+  }
+
+  return { success: true };
+};
